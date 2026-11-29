@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="theme-color" content="#101c22">
+	<title>The Illuminated Quadrupole</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="style.css">
+	<script src="script.js" defer></script>
+</head>
+<body>
+	<main class="game-shell">
+		<header class="topbar">
+			<a class="brand" href="#" aria-label="The Illuminated Quadrupole home">
+				<span class="brand-mark" aria-hidden="true">✳</span>
+				<span class="brand-name">FIELD NOTES <span>／</span> VOL. 04</span>
+			</a>
+			<div class="edition">A STUDY IN ELECTROMAGNETISM <span class="edition-dot"></span> NO. 014</div>
+			<button class="icon-button" id="sound-button" type="button" aria-label="Enable sound" title="Enable sound">
+				<svg id="sound-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m17 9 5 6m0-6-5 6"/></svg>
+			</button>
+		</header>
+
+		<section class="intro-row" aria-labelledby="game-title">
+			<div>
+				<p class="eyebrow"><span class="eyebrow-line"></span> AN INTERACTIVE MANUSCRIPT</p>
+				<h1 id="game-title">The Illuminated <em>Quadrupole</em></h1>
+				<p class="subtitle">Guide a wandering ion through the margins. Tune each field, turn the mirrors, and keep the ink at bay.</p>
+			</div>
+			<div class="folio-number" aria-label="Folio number 27"><span>FOLIO</span><strong>XXVII</strong></div>
+		</section>
+
+		<section class="game-layout" aria-label="Game area">
+			<div class="canvas-column">
+				<div class="canvas-frame">
+					<canvas id="game-canvas" width="960" height="640" aria-label="Puzzle game board. Use the field buttons or keys 1 to 4 to tune the quadrupole."></canvas>
+					<div class="canvas-vignette" aria-hidden="true"></div>
+					<div class="canvas-label canvas-label-top"><span class="live-dot"></span> LIVE SPECIMEN <span class="label-divider">/</span> <span id="canvas-stage">LEVEL 01 · SEAL 01</span></div>
+					<div class="canvas-label canvas-label-bottom">PLATE 04 <span class="label-divider">·</span> ION TRAJECTORY <span class="label-divider">·</span> 1683</div>
+					<div class="canvas-controls" aria-label="Game controls">
+						<button id="help-button" class="canvas-control help-control" type="button" aria-label="How to play" title="How to play (?)">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1.1-1.8 1.3-1.8 3m0 3h.01"/></svg>
+						</button>
+						<button id="hint-button" class="canvas-control" type="button" aria-label="Show hint" title="Hint (H)">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4m-5.5-6.5a7 7 0 1 1 7 0c-.9.7-1.5 1.4-1.5 2.5h-4c0-1.1-.6-1.8-1.5-2.5Z"/></svg>
+						</button>
+						<button id="pause-button" class="canvas-control" type="button" aria-label="Pause game" title="Pause (P)">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM14 5h3v14h-3z"/></svg>
+						</button>
+						<button id="restart-button" class="canvas-control" type="button" aria-label="Restart game" title="Restart (R)">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0 1 4M20 4v7h-7"/></svg>
+						</button>
+					</div>
+				</div>
+				<div class="under-canvas">
+					<div class="legend"><span class="legend-ion"></span> ION <span class="legend-ink"></span> FADING INK <span class="legend-mirror"></span> MIRROR PANEL</div>
+					<div class="status-message" id="status-message" aria-live="polite">Prepare the first field.</div>
+				</div>
+			</div>
+
+			<aside class="control-panel" aria-label="Quadrupole controls">
+				<div class="panel-heading">
+					<div><p class="eyebrow">THE INSTRUMENT</p><h2>Field controls</h2></div>
+					<span class="instrument-seal" aria-hidden="true">✳</span>
+				</div>
+
+				<div class="readout-grid">
+					<div class="readout"><span class="readout-label">FOCUS</span><strong id="focus-value">100<span>%</span></strong><div class="focus-track"><span id="focus-bar"></span></div></div>
+					<div class="readout"><span class="readout-label">LEVEL</span><strong id="folio-value">01<span> / 07</span></strong><div class="folio-track"><span id="folio-bar"></span></div></div>
+					<div class="readout"><span class="readout-label">SCORE</span><strong id="score-value">0000</strong><div class="score-track"><span id="score-bar"></span></div></div>
+					<div class="readout"><span class="readout-label">ATTEMPTS</span><strong id="attempt-value">0</strong><div class="attempt-track"><span id="attempt-bar"></span></div></div>
+				</div>
+
+				<div class="ion-status" aria-live="polite">
+					<span class="ion-status-dot" id="ion-status-dot"></span>
+					<span class="ion-status-label">ION STATUS</span>
+					<strong id="ion-status-value">CONTAINED</strong>
+					<span class="ion-speed" id="ion-speed">0 PX/S</span>
+				</div>
+
+				<div class="current-target" id="target-card">
+					<div class="target-top"><span class="target-kicker">NEXT ALIGNMENT</span><span class="target-index" id="target-index">SEAL 01 / 01</span></div>
+					<div class="target-main"><span class="target-symbol" id="target-symbol">Ⅰ</span><div><span class="target-label" id="target-name">NORTH POLE</span><strong id="target-polarity">NEGATIVE</strong></div><span class="target-sign" id="target-sign">−</span></div>
+					<div class="target-hint" id="target-mode">SWITCH ON</div>
+				</div>
+
+				<div class="switch-list" aria-label="Four-pole switches">
+					<div class="switch-row">
+						<button class="switch-button" data-field="0" type="button" aria-label="Toggle north pole, currently off, key 1" aria-pressed="false"><span class="switch-number">01</span><span class="switch-glyph">Ⅰ</span><span class="switch-copy"><strong>NORTH</strong><small>UPPER FIELD</small></span><span class="switch-state is-off">OFF</span><span class="switch-key">1</span></button>
+						<button class="switch-charge" data-field="0" type="button" aria-label="Reverse north pole charge">+</button>
+					</div>
+					<div class="switch-row">
+						<button class="switch-button" data-field="1" type="button" aria-label="Toggle east pole, currently off, key 2" aria-pressed="false"><span class="switch-number">02</span><span class="switch-glyph">Ⅱ</span><span class="switch-copy"><strong>EAST</strong><small>RIGHT FIELD</small></span><span class="switch-state is-off">OFF</span><span class="switch-key">2</span></button>
+						<button class="switch-charge" data-field="1" type="button" aria-label="Reverse east pole charge">+</button>
+					</div>
+					<div class="switch-row">
+						<button class="switch-button" data-field="2" type="button" aria-label="Toggle south pole, currently off, key 3" aria-pressed="false"><span class="switch-number">03</span><span class="switch-glyph">Ⅲ</span><span class="switch-copy"><strong>SOUTH</strong><small>LOWER FIELD</small></span><span class="switch-state is-off">OFF</span><span class="switch-key">3</span></button>
+						<button class="switch-charge" data-field="2" type="button" aria-label="Reverse south pole charge">+</button>
+					</div>
+					<div class="switch-row">
+						<button class="switch-button" data-field="3" type="button" aria-label="Toggle west pole, currently off, key 4" aria-pressed="false"><span class="switch-number">04</span><span class="switch-glyph">Ⅳ</span><span class="switch-copy"><strong>WEST</strong><small>LEFT FIELD</small></span><span class="switch-state is-off">OFF</span><span class="switch-key">4</span></button>
+						<button class="switch-charge" data-field="3" type="button" aria-label="Reverse west pole charge">+</button>
+					</div>
+				</div>
+
+				<div class="mirror-readout"><span class="mirror-icon" aria-hidden="true">◇</span><span>MIRROR</span><span class="mirror-field" id="mirror-field">FIELD Ⅰ</span><strong id="mirror-angle">000°</strong><span class="mirror-note">+45° / SWITCH</span></div>
+
+				<div class="panel-footer">
+					<div class="footer-copy"><span class="footer-spark">✦</span><span>Steady hands.<br><strong>Clear margins.</strong></span></div>
+					<button id="start-button" class="start-button" type="button"><span id="start-label">BEGIN STUDY</span><span aria-hidden="true">↗</span></button>
+				</div>
+			</aside>
+		</section>
+
+		<footer class="page-footer">
+			<div><span class="footer-rule"></span> A FIELD STUDY IN FOUR POLES</div>
+			<div class="keyboard-hint"><kbd>1</kbd>–<kbd>4</kbd> POWER <span>·</span> <kbd>SHIFT</kbd>+<kbd>1</kbd>–<kbd>4</kbd> CHARGE <span>·</span> <kbd>H</kbd> HINT <span>·</span> <kbd>P</kbd> PAUSE <span>·</span> <kbd>R</kbd> RESTART</div>
+			<div class="copyright">ILLUMINATED SCIENCES <span>✦</span> EST. 1683</div>
+		</footer>
+	</main>
+
+	<section class="title-screen" id="title-screen" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+		<div class="title-card">
+			<div class="title-card-border" aria-hidden="true"></div>
+			<div class="title-card-content">
+				<div class="menu-ornament" aria-hidden="true">
+					<svg viewBox="0 0 160 160" role="presentation">
+						<circle cx="80" cy="80" r="68"/><circle cx="80" cy="80" r="54"/><circle cx="80" cy="80" r="30"/>
+						<path d="M80 12v38m0 60v38M12 80h38m60 0h38M32 32l27 27m42 42 27 27m0-96-27 27m-42 42-27 27"/>
+						<path d="m80 48 10 22 22 10-22 10-10 22-10-22-22-10 22-10z"/>
+						<circle cx="80" cy="80" r="5"/>
+					</svg>
+				</div>
+				<div class="menu-heading">
+					<p class="menu-kicker"><span>✦</span> A MANUSCRIPT OF MAGNETIC WONDERS <span>✦</span></p>
+					<h2 id="menu-title">The Illuminated<br><em>Quadrupole</em></h2>
+					<p class="menu-subtitle">An experiment in four poles, drifting ions, and the delicate art of focus.</p>
+				</div>
+
+				<div class="menu-home" id="menu-home">
+					<button class="menu-button menu-button-primary" id="menu-start" type="button"><span>Start Game</span><span aria-hidden="true">↗</span></button>
+					<button class="menu-button" id="menu-instructions" type="button">Instructions</button>
+					<button class="menu-button" id="menu-levels" type="button">Level Selection</button>
+					<button class="menu-button menu-settings-button" id="menu-settings" type="button">Settings <span aria-hidden="true">⚙</span></button>
+				</div>
+
+				<div class="menu-panel" id="instructions-panel" hidden>
+					<p class="menu-panel-kicker">THE EXPERIMENT</p>
+					<h3>How to play</h3>
+					<p>Guide the wandering ion along the manuscript tube. At each parchment seal, switch the indicated pole to its requested ON/OFF state and charge before the fading ink drains your focus.</p>
+					<ul>
+						<li><kbd>1</kbd>–<kbd>4</kbd> or click a field to switch its power.</li>
+						<li>Click the charge sign or press <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>4</kbd> to reverse polarity.</li>
+						<li>Powered positive poles repel; powered negative poles attract the ion.</li>
+						<li>Each switch turns its matching mirror panel 45° clockwise.</li>
+						<li>Ink contact drains focus and returns the ion to the last seal.</li>
+						<li>Ask for a hint with <kbd>H</kbd>; pause with <kbd>P</kbd>; restart with <kbd>R</kbd>.</li>
+					</ul>
+					<button class="menu-button menu-button-back" data-menu-back type="button">← Back to title</button>
+				</div>
+
+				<div class="menu-panel" id="levels-panel" hidden>
+					<p class="menu-panel-kicker">CHOOSE A FOLIO</p>
+					<h3>Choose your chapter</h3>
+					<p class="level-progress-summary" id="levels-summary">01 / 07 CHAPTERS OPEN</p>
+					<div class="levels-list" id="levels-list" aria-label="Available game levels"></div>
+					<button class="menu-button menu-button-back" data-menu-back type="button">← Back to title</button>
+				</div>
+
+				<div class="menu-panel" id="settings-panel" hidden>
+					<p class="menu-panel-kicker">TUNE THE EXPERIENCE</p>
+					<h3>Settings</h3>
+					<div class="setting-row"><span class="setting-icon" aria-hidden="true">♫</span><span class="setting-copy"><strong>Sound effects</strong><small>Switches, energy, and discoveries</small></span><button class="setting-toggle" id="settings-sound" type="button" aria-pressed="false">OFF</button></div>
+					<div class="setting-row"><span class="setting-icon" aria-hidden="true">✧</span><span class="setting-copy"><strong>Atmosphere effects</strong><small>Ambient motes, glows, and particles</small></span><button class="setting-toggle is-enabled" id="settings-effects" type="button" aria-pressed="true">ON</button></div>
+					<button class="menu-button menu-button-back" data-menu-back type="button">← Back to title</button>
+				</div>
+				<p class="menu-colophon">FOLIO XXVII <span>·</span> ILLUMINATED SCIENCES <span>·</span> EST. 1683</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="victory-screen" id="victory-screen" role="dialog" aria-modal="true" aria-labelledby="victory-title" hidden>
+		<div class="victory-card" id="victory-card">
+			<div class="victory-ornament" aria-hidden="true">✦</div>
+			<p class="victory-kicker">THE FOLIO IS COMPLETE</p>
+			<h2 id="victory-title">Manuscript Awakening</h2>
+			<p class="victory-copy" id="victory-copy">The ion has reached its destination.</p>
+			<div class="victory-seal" aria-hidden="true"><span>✦</span></div>
+			<div class="victory-actions">
+				<button class="victory-button victory-button-primary" id="next-level-button" type="button">Next Level <span aria-hidden="true">↗</span></button>
+				<button class="victory-button" id="replay-level-button" type="button">Replay Level</button>
+				<button class="victory-button victory-button-quiet" id="victory-levels-button" type="button">Level Selection</button>
+			</div>
+			<p class="victory-colophon">ILLUMINATED SCIENCES <span>✦</span> FOLIO PRESERVED</p>
+		</div>
+	</section>
+
+	<section class="help-screen" id="help-screen" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+		<div class="help-card">
+			<p class="help-kicker">FIELD GUIDE <span>✦</span> OPERATING NOTES</p>
+			<h2 id="help-title">How to play</h2>
+			<p class="help-intro">The ion travels on its own. Your task is to tune the quadrupole so it can ride the winding tube safely.</p>
+			<ol class="help-steps">
+				<li><span class="help-step-number">01</span><span><strong>Set the pole.</strong> At each seal, match the requested ON/OFF state and charge shown in the HUD.</span></li>
+				<li><span class="help-step-number">02</span><span><strong>Steer with fields.</strong> Powered <b>+</b> poles repel and powered <b>−</b> poles attract. This nudges the ion within the tube.</span></li>
+				<li><span class="help-step-number">03</span><span><strong>Mind the mirrors.</strong> Each power switch rotates its matching mirror 45° clockwise. Later folios require exact angles.</span></li>
+				<li><span class="help-step-number">04</span><span><strong>Avoid fading ink.</strong> Contact drains focus and sends the ion back to the last seal. Reach the destination after the final alignment.</span></li>
+			</ol>
+			<div class="help-shortcuts"><span><kbd>1–4</kbd> POWER</span><span><kbd>SHIFT + 1–4</kbd> CHARGE</span><span><kbd>H</kbd> HINT</span><span><kbd>P</kbd> PAUSE</span><span><kbd>R</kbd> RESTART</span></div>
+			<button class="help-close" id="help-close-button" type="button">RETURN TO STUDY <span aria-hidden="true">↗</span></button>
+		</div>
+	</section>
+</body>
+</html>
